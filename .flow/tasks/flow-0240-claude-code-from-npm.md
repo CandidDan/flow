@@ -1,7 +1,7 @@
 ---
 id: "flow-0240"
 title: "Install Claude Code from npm in the review checks, not from the download site"
-status: "in_review"
+status: "done"
 priority: 2
 project: "flow"
 owner: "session_01NfrcUCGdo6GcBvWugscEm1"
