@@ -6,6 +6,23 @@ after a canary passes). Note any **caller action** required (a caller change is 
 
 ## Unreleased
 
+## 5.1.1 — 2026-11-30
+
+**PATCH: two fixes to the checks that run Claude Code.** The review checks install Claude Code
+from npm instead of downloading it from `claude.ai`, which answered 403 to about 1 job in 9 on
+shared self-hosted runners (flow-0240). The `flow-pr-text` check no longer fails on a PR opened by
+a bot (flow-0239). **Caller action:** none. Callers reference the reusable workflows, so both fixes
+arrive when the alias moves. A self-hosted runner now needs to reach `registry.npmjs.org`; if it
+cannot, the action falls back to its own download.
+
+- **The `flow-pr-text` check no longer fails on PRs opened by a bot** (`.github/workflows/_flow-pr-text.yml`, flow-0239). **No caller action**: callers reference the reusable workflow, so the fix arrives with the next pinned release.
+
+  A PR opened by a bot such as Cursor made the bot the run's actor, and `claude-code-action` refused it ("Workflow initiated by non-human actor"), so the check failed before judging anything. The judge step now sets `allowed_bots: "*"`. The judge has one turn and no tools, so this grants nothing; `_flow-review.yml` already does the same.
+
+- **The review checks install Claude Code from npm, not from `claude.ai`** (`.github/workflows/_flow-review.yml`, `_flow-kickback.yml`, `_flow-pr-text.yml`, flow-0240). **No caller action**: callers reference the reusable workflows, so the fix arrives with the next pinned release. A self-hosted runner now needs to reach `registry.npmjs.org`.
+
+  `claude-code-action` downloaded the CLI from `claude.ai/install.sh` on every job. On self-hosted runners that share one public IP, that download answered 403 to about 1 job in 9, and the check failed before any review ran. Each job that runs the action now installs `@anthropic-ai/claude-code` at the version in `env.FLOW_CLAUDE_CODE_VERSION` (2.1.293, the version the pinned action installs) and passes it through `path_to_claude_code_executable`. If the npm install fails, the action falls back to its own download. A test ties the version to the pinned action SHA; `docs/flow-reusable-workflows.md` says how to bump both.
+
 ## 5.1.0 — 2026-11-19
 
 **MINOR: two new PR checks, a protocol rule for new tasks, and a test fix for adopting repos.** A
