@@ -31,7 +31,7 @@ import { join, dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 // flow-0111: the same list parser flow-doctor uses. Both YAML list forms, so block-form
 // `touches` (what every real task file uses) is not silently read as empty.
-import { parseListField, yamlScalar } from "./flow-doctor.mjs";
+import { parseListField, yamlScalar, globsOverlap } from "./flow-doctor.mjs";
 import { acceptanceAllowsWork, parseAcceptFrom, parseAutoAccept } from "./acceptance.mjs";
 
 
@@ -78,30 +78,20 @@ export function parseTask(text) {
 
 // The literal path prefix of a glob: everything up to (not including) the first wildcard.
 // "src/components/signup/**" -> "src/components/signup/", "app/vercel.json" -> "app/vercel.json",
-// "**" -> "". Overlap reasoning works off these prefixes — exact enough for the path-glob
-// vocabulary task files use, without pulling in a glob-intersection library.
+// "**" -> "". No longer used for overlap (that is `globsOverlap` below, flow-0241); kept
+// exported because callers import it.
 export function staticPrefix(glob) {
   const star = glob.indexOf("*");
   return star === -1 ? glob : glob.slice(0, star);
 }
 
-// Path-prefix test at a segment boundary: is `a` a prefix of `b` such that they share a
-// directory lineage? "src/" ⊑ "src/lib/x.ts" (true), "src" ⊑ "src/lib" (true), but
-// "src/lib/a.ts" ⋢ "src/lib/ab.ts" (false — not a segment boundary).
-function isPathPrefix(a, b) {
-  if (a === "") return true;            // "" comes from "**" — matches everything
-  if (!b.startsWith(a)) return false;
-  return a === b || a.endsWith("/") || b[a.length] === "/";
-}
-
-// Two globs overlap if either's static prefix is a path-prefix of the other's. Catches the
-// real cases task files produce: identical paths, a `dir/**` enclosing a file under it, and
-// `**` (empty prefix) matching anything. Conservative — it may call a pair overlapping when a
-// deep wildcard wouldn't actually collide, which is the safe direction for a claim guard.
-export function globsOverlap(a, b) {
-  const pa = staticPrefix(a), pb = staticPrefix(b);
-  return isPathPrefix(pa, pb) || isPathPrefix(pb, pa);
-}
+// Whether two globs could match the same file. pick-task used to keep its own prefix-only rule
+// here, which read `lib/db/migrations/*_a.sql` and `lib/db/migrations/*_b.sql` as the same
+// folder and so made every migration task wait for every other one (flow-0241). flow-doctor's
+// rule (flow-0180) compares a single `*` in the file name on the text before and after it, and
+// stays conservative for `**` and folder wildcards. Re-exported so pick-task and flow-doctor
+// share one rule and cannot drift.
+export { globsOverlap };
 
 // Two `touches` lists overlap if any glob pair across them overlaps.
 export function touchesOverlap(aList, bList) {

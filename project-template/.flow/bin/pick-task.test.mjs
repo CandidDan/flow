@@ -95,6 +95,54 @@ test("touchesOverlap: true iff any glob pair across the lists overlaps", () => {
   assert.equal(touchesOverlap(["app/api/**"], [".flow/config.yml", "docs/x.md"]), false);
 });
 
+// ── flow-0241: a `*` in the file name is compared on the text around it ──
+// tanplan-platform names every migration `lib/db/migrations/*_<name>.sql`. The old prefix-only
+// rule read all of those as the same folder, so every migration task waited for every other.
+
+test("globsOverlap: two migration globs with different names do not overlap", () => {
+  assert.equal(globsOverlap("lib/db/migrations/*_service_kind.sql", "lib/db/migrations/*_till_days_reopened.sql"), false);
+});
+
+test("globsOverlap: a migration glob overlaps the file it matches and no other", () => {
+  assert.equal(globsOverlap("lib/db/migrations/*_service_kind.sql", "lib/db/migrations/0812_service_kind.sql"), true);
+  assert.equal(globsOverlap("lib/db/migrations/0812_service_kind.sql", "lib/db/migrations/*_service_kind.sql"), true);
+  assert.equal(globsOverlap("lib/db/migrations/*_service_kind.sql", "lib/db/migrations/0812_other.sql"), false);
+});
+
+test("globsOverlap: a wider file-name glob overlaps a narrower one in the same folder", () => {
+  assert.equal(globsOverlap("lib/db/migrations/*.sql", "lib/db/migrations/*_service_kind.sql"), true);
+});
+
+test("globsOverlap: **, folder wildcards and literal folders stay conservative", () => {
+  assert.equal(globsOverlap("lib/db/**", "lib/db/migrations/*_service_kind.sql"), true);
+  assert.equal(globsOverlap("lib/*/migrations/x.sql", "lib/db/migrations/x.sql"), true);
+  assert.equal(globsOverlap("lib/db", "lib/db/migrations/*_x.sql"), true);
+  assert.equal(globsOverlap("**", "lib/db/migrations/*_x.sql"), true);
+  assert.equal(globsOverlap("*/x.sql", "lib/db/x.sql"), true);
+});
+
+test("globsOverlap: a file-name glob does not reach into a subfolder (touches-guard's * stops at /)", () => {
+  assert.equal(globsOverlap("a/*_x.sql", "a/sub/1_x.sql"), false);
+});
+
+test("pickTask: a migration task is not held back by a different in-flight migration task", () => {
+  const id = pickTask([
+    T("CAN-1", { status: "in_progress", touches: ["lib/db/migrations/*_b.sql"] }),
+    T("CAN-2", { touches: ["lib/db/migrations/*_a.sql"] }),
+  ]);
+  assert.equal(id, "CAN-2");
+  const held = pickTask([
+    T("CAN-1", { status: "in_progress", touches: ["lib/db/migrations/*_a.sql"] }),
+    T("CAN-2", { touches: ["lib/db/migrations/*_a.sql"] }),
+  ]);
+  assert.equal(held, null);
+});
+
+test("pick-task and flow-doctor share one globsOverlap", async () => {
+  const doctor = await import("./flow-doctor.mjs");
+  assert.equal(globsOverlap, doctor.globsOverlap);
+});
+
 // ── parseTask + readTasks (file IO) ──
 
 const taskFile = (id, f = {}) => `---

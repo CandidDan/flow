@@ -1010,8 +1010,11 @@ function staticPrefix(glob) {
   if (i !== -1 && !p.endsWith("/")) p = p.slice(0, p.lastIndexOf("/") + 1);
   return p.replace(/\/+$/, "");
 }
-// Segment-aware path containment, so "app/foo" and "app/foobar" do NOT match.
-function pathContains(p, q) { return p === q || q.startsWith(p + "/") || p.startsWith(q + "/"); }
+// Segment-aware path containment, so "app/foo" and "app/foobar" do NOT match. An empty prefix
+// comes from a glob that starts with a wildcard ("**", "*/x") and contains every path.
+function pathContains(p, q) {
+  return p === "" || q === "" || p === q || q.startsWith(p + "/") || p.startsWith(q + "/");
+}
 // A glob whose only wildcard is `*` in its last segment ("a/b/x*.mjs") matches files directly in
 // one folder, never below it (touches-guard's `*` stops at "/"). Returns { dir, name }, or null for
 // a literal path, `**`, a wildcard in a folder segment, or any other glob character.
