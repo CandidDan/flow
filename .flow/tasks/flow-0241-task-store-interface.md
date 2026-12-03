@@ -1,7 +1,7 @@
 ---
 id: "flow-0241"
 title: "Add a task-store interface with a git store for reads, chosen by store.kind"
-status: "proposed"
+status: "ready"
 priority: 2
 project: "flow"
 owner: ""
@@ -15,9 +15,9 @@ serves: ["G8", "G9"]
 blocked_reason: ""
 cancelled_reason: ""
 blocked_by: []
-accepted_by: ""
-accepted_at: ""
-accepted_via: ""
+accepted_by: "CandidDan"
+accepted_at: "2026-12-03T01:13:10Z"
+accepted_via: "chat"
 touches:
   - "project-template/.flow/bin/task-store.mjs"
   - "project-template/.flow/bin/git-store.mjs"

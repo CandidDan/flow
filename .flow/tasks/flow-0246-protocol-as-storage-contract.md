@@ -1,7 +1,7 @@
 ---
 id: "flow-0246"
 title: "Rewrite the protocol as a storage contract with the git store as its first implementation"
-status: "proposed"
+status: "blocked"
 priority: 2
 project: "flow"
 owner: ""
@@ -12,12 +12,12 @@ pr: ""
 issue: ""
 intent: "task-store-not-a-pain-point"
 serves: ["G8", "G9"]
-blocked_reason: ""
+blocked_reason: "Waits on flow-0245, which this task builds on and shares files with."
 cancelled_reason: ""
-blocked_by: []
-accepted_by: ""
-accepted_at: ""
-accepted_via: ""
+blocked_by: ["flow-0245"]
+accepted_by: "CandidDan"
+accepted_at: "2026-12-03T01:13:10Z"
+accepted_via: "chat"
 touches:
   - "project-template/.flow/PROTOCOL.md"
   - "project-template/CLAUDE.md"

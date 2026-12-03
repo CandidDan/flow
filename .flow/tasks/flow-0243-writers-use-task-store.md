@@ -1,7 +1,7 @@
 ---
 id: "flow-0243"
 title: "Move task state changes onto the task-store interface"
-status: "proposed"
+status: "blocked"
 priority: 2
 project: "flow"
 owner: ""
@@ -12,12 +12,12 @@ pr: ""
 issue: ""
 intent: "task-store-not-a-pain-point"
 serves: ["G8", "G9"]
-blocked_reason: ""
+blocked_reason: "Waits on flow-0242, which this task builds on and shares files with."
 cancelled_reason: ""
-blocked_by: []
-accepted_by: ""
-accepted_at: ""
-accepted_via: ""
+blocked_by: ["flow-0242"]
+accepted_by: "CandidDan"
+accepted_at: "2026-12-03T01:13:10Z"
+accepted_via: "chat"
 touches:
   - "project-template/.flow/bin/task-store.mjs"
   - "project-template/.flow/bin/git-store.mjs"
