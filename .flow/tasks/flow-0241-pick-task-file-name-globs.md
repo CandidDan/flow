@@ -1,7 +1,7 @@
 ---
 id: "flow-0241"
 title: "pick-task treats two file-name globs in one folder as separate when their names cannot match, so migration tasks stop blocking each other"
-status: "in_review"
+status: "done"
 priority: 2
 project: "flow"
 owner: "claude-code-session_01NfrcU8ccicx61FNBt7f9RN"
