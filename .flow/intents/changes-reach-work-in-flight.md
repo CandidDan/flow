@@ -4,7 +4,7 @@ title: "A change I make in any chat reaches every piece of work it affects, and 
 status: "proposed"
 created: "2026-12-07"
 source: "Dan, claude.ai chat, 2026-12-07"
-serves: ["G6", "G10", "G12"]   # [assumption] chosen by the writer, not Dan
+serves: ["G6", "G10", "G12"]
 workstream: ""
 supersedes: ""
 approved_by: ""
@@ -45,14 +45,18 @@ Evidence (not Dan's words):
 
 ## Outcome
 
-When Dan changes a requirement in any chat, every task it affects either picks up the change or
-stops and asks before its PR reaches him. He never finds out at merge time that a PR was built to
-an old requirement.
+When Dan changes a requirement in any chat, every task it affects picks up the change before its PR
+reaches him.
+
+[assumption] Where a task cannot simply pick up the change, it stops and asks instead. Dan never
+finds out at merge time that a PR was built to an old requirement.
 
 A fresh orchestrator session on a workstream takes the same next action the previous session
 would have taken, without Dan re-explaining anything.
 
 ## Constraints
+
+[assumption] `serves` (G6, G10, G12) was chosen by the writer, not Dan.
 
 - Flow stays agent-agnostic (VISION.md). Nothing here may depend on one vendor's chat product,
   including claude.ai Projects.
