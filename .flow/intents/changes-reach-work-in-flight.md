@@ -1,14 +1,14 @@
 ---
 id: "changes-reach-work-in-flight"
 title: "A change I make in any chat reaches every piece of work it affects, and a new orchestrator session picks up exactly where the last one stopped"
-status: "proposed"
+status: "approved"
 created: "2026-12-07"
 source: "Dan, claude.ai chat, 2026-12-07"
 serves: ["G6", "G10", "G12"]
 workstream: ""
 supersedes: ""
-approved_by: ""
-approved_at: ""
+approved_by: "CandidDan"
+approved_at: "2026-12-06T22:19:17Z"
 evidence: []
 ---
 
