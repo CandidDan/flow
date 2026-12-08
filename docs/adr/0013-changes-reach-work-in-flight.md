@@ -33,8 +33,8 @@ joins them up.
 
 ### 1. A decision only counts once it is in the repo
 
-A requirement changed in a chat does not exist until it is written to one of these, in this order
-of preference:
+A requirement changed in a chat does not exist until it is written to one of these, depending
+on what it affects:
 
 | The change affects | It is written as | Approved by |
 |---|---|---|
@@ -43,6 +43,10 @@ of preference:
 | One task's scope | An edit to the task body, through the store | The orchestrator, as today |
 | Several intents that share no workstream | A new workstream holding them, with the change under its `## Constraints` | Merging its PR |
 | The whole repo | VISION.md | Merging its PR |
+
+Grouping ungrouped intents into a new workstream edits each intent's `workstream:` field, which
+changes its blob sha. Every task in flight under those intents then reports a spec change. That
+is the §3 row for a change that leaves the criteria as they were.
 
 A chat (a Project thread, a ChatGPT thread, a Claude Code session) is never the record. A session
 that hears a change writes it down before it does anything else with it.
@@ -60,13 +64,13 @@ spec:
 ```
 
 Every blob sha is read from `origin/main` at the moment of the claim, and `spec-check` compares
-against `origin/main` at the moment it runs. Blob shas come from git, so the fingerprint needs no counter that someone has to remember to
-bump. The task body hash comes from the store, so it works with either store kind (ADR-0012 §1).
+against `origin/main` at the moment it runs. Blob shas come from git, so the fingerprint needs no
+counter that someone has to remember to bump. The task body hash comes from the store, so it works with either store kind (ADR-0012 §1).
 
 ### 3. A worker re-checks its spec before it hands off
 
 A new helper, `spec-check <task-id>`, compares the recorded `spec` with the current task body,
-intent file and workstream file, and also looks for any intent whose `supersedes:` names the
+intent file, workstream file and VISION.md on `origin/main`, and also looks for any intent whose `supersedes:` names the
 task's intent. The worker runs it at loop step 6 (rebase) and again just before step 8 (hand-off).
 
 | Result | What the worker does |
@@ -94,7 +98,7 @@ orchestrator works a workstream the way a worker works a task:
 2. read the workstream file         purpose, constraints, dependencies
 3. list the tasks for its intents   current state, derived as today
 4. read the record's notes and asks what the last orchestrator was in the middle of
-5. if a recorded spec differs from main, re-check every task that is in flight
+5. if a recorded spec differs from origin/main, re-check every task that is in flight
 6. carry on
 ```
 
