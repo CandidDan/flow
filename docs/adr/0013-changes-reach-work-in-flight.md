@@ -1,6 +1,6 @@
 # ADR-0013: Changes reach work in flight, and orchestrators resume from the store
 
-**Status:** Proposed — accepted when this PR merges
+**Status:** Accepted (PR #329, 2026-12-07). Amended 2026-12-08: see *Amendments*.
 **Date:** 2026-12-07
 **Deciders:** Dan (sole maintainer)
 **Intent:** `.flow/intents/changes-reach-work-in-flight.md` (PR #328)
@@ -33,14 +33,20 @@ joins them up.
 
 ### 1. A decision only counts once it is in the repo
 
-A requirement changed in a chat does not exist until it is written to one of these, in this order
-of preference:
+A requirement changed in a chat does not exist until it is written to one of these, depending
+on what it affects:
 
 | The change affects | It is written as | Approved by |
 |---|---|---|
 | One outcome | A new intent with `supersedes:` naming the old one | Merging its PR |
 | Every intent in a workstream | A bullet under the workstream file's `## Constraints` | Merging its PR |
 | One task's scope | An edit to the task body, through the store | The orchestrator, as today |
+| Several intents that share no workstream | A new workstream holding them, with the change under its `## Constraints` | Merging its PR |
+| The whole repo | VISION.md | Merging its PR |
+
+Grouping ungrouped intents into a new workstream edits each intent's `workstream:` field, which
+changes its blob sha. Every task in flight under those intents then reports a spec change. That
+is the §3 row for a change that leaves the criteria as they were.
 
 A chat (a Project thread, a ChatGPT thread, a Claude Code session) is never the record. A session
 that hears a change writes it down before it does anything else with it.
@@ -52,22 +58,25 @@ that hears a change writes it down before it does anything else with it.
 ```yaml
 spec:
   task: "<sha256 of the task body>"
-  intent: "<git blob sha of the intent file on main>"     # empty if the task names none
+  intent: "<git blob sha of the intent file>"             # empty if the task names none
   workstream: "<git blob sha of the workstream file>"     # empty if the intent names none
+  vision: "<git blob sha of VISION.md>"                   # empty if the repo has none
 ```
 
-Blob shas come from git, so the fingerprint needs no counter that someone has to remember to
-bump. The task body hash comes from the store, so it works with either store kind (ADR-0012 §1).
+Every blob sha is read from `origin/main` at the moment of the claim, and `spec-check` compares
+against `origin/main` at the moment it runs. Blob shas come from git, so the fingerprint needs no
+counter that someone has to remember to bump. The task body hash comes from the store, so it works with either store kind (ADR-0012 §1).
 
 ### 3. A worker re-checks its spec before it hands off
 
 A new helper, `spec-check <task-id>`, compares the recorded `spec` with the current task body,
-intent file and workstream file, and also looks for any intent whose `supersedes:` names the
+intent file, workstream file and VISION.md on `origin/main`, and also looks for any intent whose `supersedes:` names the
 task's intent. The worker runs it at loop step 6 (rebase) and again just before step 8 (hand-off).
 
 | Result | What the worker does |
 |---|---|
 | Nothing changed | Carry on. |
+| A change that leaves this task's acceptance criteria as they were (an unrelated constraint, a typo) | Record the new `spec`, add a `notes` line naming what changed, carry on. |
 | A change that adds to or narrows the acceptance criteria | Re-read, update the work, re-run the gate, record the new `spec`, and add a `notes` line naming what changed. |
 | A change that contradicts work already done | `blocked`, with a `decision` ask carrying `Recommend:`. |
 | The task's intent was superseded | `blocked`, with a `decision` ask: re-scope the task to the new intent, or cancel it. |
@@ -89,7 +98,7 @@ orchestrator works a workstream the way a worker works a task:
 2. read the workstream file         purpose, constraints, dependencies
 3. list the tasks for its intents   current state, derived as today
 4. read the record's notes and asks what the last orchestrator was in the middle of
-5. if a recorded spec differs from main, re-check every task that is in flight
+5. if a recorded spec differs from origin/main, re-check every task that is in flight
 6. carry on
 ```
 
@@ -107,6 +116,22 @@ checks do that. This keeps its context small, so it needs replacing less often.
 `project-template/docs/chat-instructions.md` holds a short block to paste into any chat product's
 own instructions (a claude.ai Project, a ChatGPT project). It states the rule from §1 and names
 this repo. It does not restate the protocol: two copies drift.
+
+### 7. Hooks tell an orchestrator when to hand off
+
+A session cannot measure its own context, and the protocol tells it not to guess. A hook can,
+from outside, because it is given the transcript's path. In Claude Code, on top of the
+agent-agnostic rule in §5:
+
+| Hook | Does |
+|---|---|
+| `SessionStart` | Adds the workstream record's latest `notes` to context, so a new orchestrator starts from the handoff without anyone pasting it. |
+| `Stop` | At the end of each turn, if the transcript file is over a set size, or the store changed after the record's last `notes` entry, adds context saying so: write the handoff and end. |
+| `PreCompact` (auto) | Blocks compaction, so the session cannot carry on past the point the protocol already treats as a hand-off. |
+
+The `Stop` threshold sits well below the compaction point. Blocking an automatic compaction that
+was started to recover from a context-limit error makes that request fail, so the `PreCompact`
+block is a backstop, not the trigger. Other agents implement §5's rule their own way.
 
 ## Rejected alternatives
 
@@ -135,9 +160,12 @@ this repo. It does not restate the protocol: two copies drift.
 - Tasks to write once this is accepted (the orchestrator writes them; listed here so none is lost):
   1. `spec` at claim, and the `spec-check` helper, with tests.
   2. Protocol text: §1's rule, loop steps 6 and 8, and the orchestrator startup in §5.
-  3. The PR warning in the review workflow.
+  3. The PR warning in the review workflow. Intent and workstream text is written by whoever
+     opened the PR, so it is untrusted input to the workflow: pass changed paths and shas through
+     `env`, never `${{ }}` inside `run:`, and give the job `pull-requests: write` only.
   4. The workstream record in the storage contract.
   5. `project-template/docs/chat-instructions.md`.
+  6. Claude Code hooks for orchestrator sessions (§7), in the Claude plugin layer.
 
 ## What would void this decision
 
@@ -148,3 +176,14 @@ this repo. It does not restate the protocol: two copies drift.
 - **Orchestrator records go stale, with claims held by sessions that ended.** Add an expiry to the
   claim, as workers have recovery today.
 - **A second operator joins.** ADR-0004's void condition for a second operator applies unchanged.
+
+## Amendments
+
+2026-12-08, after review of PR #329 and Dan's question on intents with no workstream:
+
+- §1: a change that spans several ungrouped intents creates a workstream for them; a repo-wide
+  change goes in VISION.md.
+- §2: the fingerprint includes VISION.md, and every sha is read from `origin/main`.
+- §3: a row for a change that leaves the task's criteria as they were.
+- §7 and follow-up task 6: hooks that tell an orchestrator when to hand off.
+- Follow-up task 3: the PR warning treats intent and workstream text as untrusted input.
