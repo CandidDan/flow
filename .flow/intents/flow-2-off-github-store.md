@@ -38,8 +38,7 @@ In Dan's words: it "slows the process down", and he doesn't read intents or task
 
 ## Outcome
 
-In Flow 2.0, Dan reads and approves intents and tasks without opening GitHub, because they are
-no longer stored there.
+In Flow 2.0, Dan reads and approves intents and tasks without opening GitHub.
 
 - [assumption] Workstreams move with them, and Dan ranks the work in the same place.
 - [assumption] Code, branches, PRs and CI checks stay in GitHub.
@@ -58,6 +57,7 @@ no longer stored there.
 - [assumption] The CI checks that read intents today (for example the staging-only flag check that
   finds a task's flag through its intent) read the new store before the git copy is removed, so no
   check passes by having nothing to read.
+- Intents and tasks are no longer stored in GitHub.
 - The store is a database, chosen with productisation and a second user in mind (Dan, 14 Dec 2026).
 - Views made while testing (artifacts or anything else) are throwaway, for visibility only. Nothing
   is built on them, and none becomes the store (Dan, 14 Dec 2026).
@@ -66,5 +66,12 @@ no longer stored there.
 
 ## Open questions
 
+- Which database, and where is it hosted?
+  [assumption] The one ADR-0012 chooses for task state, so there is one store.
+- How does the store know an approval came from Dan and not an agent?
+  [assumption] Approval is written only through a signed-in action under Dan's account; agents'
+  credentials cannot write it.
+- When is the git copy of intents removed?
+  [assumption] Only after the CI checks that read intents read the database instead.
 - Does Flow 2.0 stay agent-agnostic with a hosted store? [assumption] Yes: the store is reached
   through the ADR-0012 contract, which any agent can call.
