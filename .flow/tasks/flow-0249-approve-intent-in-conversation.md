@@ -1,14 +1,14 @@
 ---
 id: "flow-0249"
 title: "A human can approve an intent in conversation, without opening GitHub"
-status: "in_progress"
+status: "in_review"
 priority: 2
 project: "flow"
 owner: "claude-session-01NfrcUBXGaxsXFG91QLSUus"
 created: "2026-12-14"
 started: "2026-12-14T00:35:09Z"
 branch: "protocol/approve-in-conversation"
-pr: ""
+pr: "https://github.com/CandidDan/flow/pull/333"
 issue: ""
 intent: ""
 serves: ["G12"]
