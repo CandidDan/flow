@@ -1,14 +1,14 @@
 ---
 id: "flow-2-off-github-store"
 title: "Flow 2.0 keeps its planning and task state somewhere other than GitHub, so the human reads and decides without opening GitHub"
-status: "proposed"
+status: "approved"
 created: "2026-12-14"
 source: "Dan, claude.ai chat, 14 Dec 2026 (NZDT), while reviewing the TanPlan working-process trial"
 serves: ["G12"]
 workstream: ""
 supersedes: ""
-approved_by: ""
-approved_at: ""
+approved_by: "CandidDan"
+approved_at: "2026-12-14T01:05:54Z"
 evidence: []
 ---
 
