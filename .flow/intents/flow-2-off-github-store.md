@@ -61,6 +61,8 @@ In Flow 2.0, Dan reads and approves intents and tasks without opening GitHub.
 - The store is a database, chosen with productisation and a second user in mind (Dan, 14 Dec 2026).
 - Views made while testing (artifacts or anything else) are throwaway, for visibility only. Nothing
   is built on them, and none becomes the store (Dan, 14 Dec 2026).
+- Flow 2.0 stays agent-agnostic, and is optimised for Claude on top (Dan, 14 Dec 2026: "F2 does
+  remain agent agnostic maybe with the adendum of Claude optimised").
 - [assumption] ADR-0012 already moves task state behind a storage contract; this extends the same move to
   intents and workstreams.
 
@@ -73,5 +75,3 @@ In Flow 2.0, Dan reads and approves intents and tasks without opening GitHub.
   credentials cannot write it.
 - When is the git copy of intents removed?
   [assumption] Only after the CI checks that read intents read the database instead.
-- Does Flow 2.0 stay agent-agnostic with a hosted store? [assumption] Yes: the store is reached
-  through the ADR-0012 contract, which any agent can call.
