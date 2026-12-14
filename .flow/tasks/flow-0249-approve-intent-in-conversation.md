@@ -1,7 +1,7 @@
 ---
 id: "flow-0249"
 title: "A human can approve an intent in conversation, without opening GitHub"
-status: "in_review"
+status: "done"
 priority: 2
 project: "flow"
 owner: "claude-session-01NfrcUBXGaxsXFG91QLSUus"
