@@ -18,7 +18,7 @@ blocked_by: []
 touches:
   - "project-template/.flow/PROTOCOL.md"
   - ".flow/bin/protocol-portability.test.mjs"
-  - "changes/flow-XXXX.md"
+  - "changes/flow-0249.md"
 labels: [protocol, intents]
 accepted_by: "Dan"
 accepted_at: "2026-12-14T00:34:00Z"
