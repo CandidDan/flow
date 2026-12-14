@@ -22,6 +22,14 @@ evidence: []
 
 > "With the ultimate goal for F2 to move off GitHub as a store"
 
+> "We should always be considering productisations and that second user so we go with database"
+
+> "the artifacts for now are just for not test, nothing should be built around them, they are only
+> to give visibiility at this early stage"
+
+> "We don't have to use artifacts either, I just want quick throw away ways of testing different
+> things whilst giving me the necessary visibility now"
+
 — Dan, claude.ai chat, 14 Dec 2026.
 
 ## Cost of inaction
@@ -50,12 +58,13 @@ no longer stored there.
 - [assumption] The CI checks that read intents today (for example the staging-only flag check that
   finds a task's flag through its intent) read the new store before the git copy is removed, so no
   check passes by having nothing to read.
+- The store is a database, chosen with productisation and a second user in mind (Dan, 14 Dec 2026).
+- Views made while testing (artifacts or anything else) are throwaway, for visibility only. Nothing
+  is built on them, and none becomes the store (Dan, 14 Dec 2026).
 - [assumption] ADR-0012 already moves task state behind a storage contract; this extends the same move to
   intents and workstreams.
 
 ## Open questions
 
-- Which store? [assumption] The inflight artifact's own data store, if its write rules can restrict
-  approval to the human; otherwise the ADR-0012 database.
 - Does Flow 2.0 stay agent-agnostic with a hosted store? [assumption] Yes: the store is reached
   through the ADR-0012 contract, which any agent can call.
