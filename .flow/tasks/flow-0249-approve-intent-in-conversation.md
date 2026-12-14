@@ -22,9 +22,10 @@ touches:
 labels: [protocol, intents]
 accepted_by: "Dan"
 accepted_at: "2026-12-14T00:34:00Z"
-accepted_via: "claude.ai chat, 14 Dec 2026 13:34 NZDT: \"Please\" (to adding the in-conversation approval rule)"
+accepted_via: "chat"
 asks: []
 notes:
+  - "2026-12-14: Accepted by Dan in a claude.ai chat, 14 Dec 2026 13:34 NZDT: \"Please\" (to adding the in-conversation approval rule)."
   - "2026-12-14: Written in a claude.ai chat. Dan: \"I don't mind intents living in git for now I just don't want to go into GitHub to try and read it and merge the pr\", then \"Please. With the ultimate goal for F2 to move off GitHub as a store\". Moving the store off GitHub is Flow 2.0 and out of scope here."
 ---
 
