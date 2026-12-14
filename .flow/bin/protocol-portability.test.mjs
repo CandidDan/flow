@@ -96,14 +96,17 @@ const INTENTIONAL_DIVERGENCES = new Map([
     task: "flow-0217",
   }],
   ["Hard rules", {
-    digest: "02a26beeb9e40753e7b8981b6d12d577f3f09d7f1e4c9b545fb1471c7a291fea",
+    digest: "2f16512f81413b04044e0a5d15afaad630eab455fbfc8c01ff3bc65655d8af8e",
     why: "the human's first touchpoint moved from approving each task spec to approving the " +
          "intent it derives from (ADR-0007 slice 2). A new rule says product work names an " +
          "intent already on `main`, that the session writing a task never writes its intent, " +
          "and that `maintenance` is exempt (flow-0074). flow-0139 then scoped it " +
          "to a repo that has ADOPTED intents (`.flow/intents/` + `intents.required_from`): " +
-         "unconditional, it made task-writer refuse all product work in every adopter.",
-    task: "flow-0139",
+         "unconditional, it made task-writer refuse all product work in every adopter. " +
+         "flow-0249 added a rule that the human may approve an intent in conversation: an agent " +
+         "merges the intent PR only on the human's direct approval in that session, quoted on " +
+         "the PR, and never asks them to open GitHub to read or approve it.",
+    task: "flow-0249",
   }],
   ["The store", {
     digest: "6cf5ae302332bdb9767643c0bc64fabd0a0fb3366b86cdf97ef6c0c0843fb173",
