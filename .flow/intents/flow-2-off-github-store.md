@@ -30,13 +30,15 @@ In Dan's words: it "slows the process down", and he doesn't read intents or task
 
 ## Outcome
 
-In Flow 2.0, intents, workstreams and task state live in a store that is not GitHub. The human
-reads, ranks and approves them without opening GitHub. Code, branches, PRs and CI checks stay in
-GitHub.
+In Flow 2.0, Dan reads and approves intents and tasks without opening GitHub, because they are
+no longer stored there.
+
+- [assumption] Workstreams move with them, and Dan ranks the work in the same place.
+- [assumption] Code, branches, PRs and CI checks stay in GitHub.
 
 ## Constraints
 
-- Until Flow 2.0, intents stay in git, and the human approves them in conversation (flow-0249).
+- [assumption] Until Flow 2.0, intents stay in git, and the human approves them in conversation (flow-0249).
 - [assumption] Only the human can approve: approval is an action taken under their identity, which
   the store accepts from no one else.
 - [assumption] One store for planning at a time. No copy kept in git "as a record", because that
@@ -48,7 +50,7 @@ GitHub.
 - [assumption] The CI checks that read intents today (for example the staging-only flag check that
   finds a task's flag through its intent) read the new store before the git copy is removed, so no
   check passes by having nothing to read.
-- ADR-0012 already moves task state behind a storage contract; this extends the same move to
+- [assumption] ADR-0012 already moves task state behind a storage contract; this extends the same move to
   intents and workstreams.
 
 ## Open questions
