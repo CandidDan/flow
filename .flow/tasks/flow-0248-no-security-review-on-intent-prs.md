@@ -1,7 +1,7 @@
 ---
 id: "flow-0248"
 title: "Intent-only pull requests get no security model review"
-status: "proposed"
+status: "blocked"
 priority: 2
 project: "flow"
 owner: ""
@@ -12,9 +12,12 @@ pr: ""
 issue: ""
 intent: ""
 serves: ["G9"]
-blocked_reason: ""
+blocked_reason: "Waits on flow-0223 (PR #317), which edits the same files; touches overlap would stop a claim anyway."
 cancelled_reason: ""
-blocked_by: []
+blocked_by: ["flow-0223"]
+accepted_by: "CandidDan"
+accepted_at: "2026-12-16T03:58:07Z"
+accepted_via: "chat"
 touches:
   - "project-template/.flow/bin/flow-review.mjs"
   - "project-template/.flow/bin/flow-review.test.mjs"
@@ -27,6 +30,7 @@ effort: "high"
 model_reason: "Changes the review gate every adopting repo runs; a wrong classification would let code skip the security review."
 asks: []
 notes:
+  - "2026-12-16: Dan accepted in chat ('Yes please and then get it built', relayed by the coordinator). Blocked on flow-0223 per task-writer step 9; flow-unblock releases it when flow-0223 is done."
   - "2026-12-10: Written from the Flow project thread 'Stop security review on intent-only PRs'. Dan chose to skip security on intent-only PRs, as a new task after PR #317 (flow-0223) merges, because both edit flow-review.mjs and intent-pr-kind.test.mjs. Do not claim until flow-0223 is done: touches-guard overlap will also block it."
 ---
 
